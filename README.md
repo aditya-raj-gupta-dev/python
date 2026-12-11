@@ -1,141 +1,183 @@
-
 # 🐍 Snake Game — with Pygame
 
-Classic Snake game made in *Python 3 + Pygame* — the player steers the snake to eat food, the snake grows, the score increases, and the game ends when it hits a wall or itself.
+Classic Snake game built in **Python 3 + Pygame** featuring a **Modern Ocean Slate** theme, rounded visuals, persistent high score tracking, and dynamic speed scaling. The player steers the snake to eat food, grow longer, and beat the saved high score without hitting the walls or itself.
 
 ---
 
 ## 🎮 Demo / Gameplay
-Action | Key
-Snake Up | `↑` Arrow Key
-Snake Down | `↓` Arrow Key
-Snake Left | `←` Arrow Key
-Snake Right | `→` Arrow Key
-Restart (After Game Over) | `R`
-Quit (After Game Over) | `Q`
-Window Close | `X` Button
-*Rules:*
-- On eating food — *+10 Score* and *+1 Length*
-- Hitting the wall → *Game Over*
-- Hitting yourself → *Game Over*
-- Immediate reverse move is not allowed (e.g. while moving Right, you cannot press Left)
+
+| Action | Key |
+| :--- | :--- |
+| Snake Up | `↑` Arrow Key |
+| Snake Down | `↓` Arrow Key |
+| Snake Left | `←` Arrow Key |
+| Snake Right | `→` Arrow Key |
+| Restart (After Game Over) | `R` |
+| Quit (After Game Over) | `Q` |
+| Close Window | `X` Button |
+
+**Rules:**
+- Eating food gives **+10 Score** and **+1 Length**
+- Hitting any wall → **Game Over**
+- Hitting the snake's own body → **Game Over**
+- Immediate 180° reverse move is blocked (e.g., while moving Right, pressing Left is ignored)
 
 ---
 
 ## ✨ Features
 
-- [x] 15 × 15 Grid (600 × 600 Window)
-- [x] Snake as a list of coordinates — moves one cell at a time
-- [x] Random food spawn — always inside the grid and outside the snake
-- [x] Score + High Score HUD
-- [x] Dynamic Speed — FPS increases as score increases (8 FPS → up to 20 FPS)
-- [x] Wall Collision + Self Collision Detection
-- [x] Game Over Overlay — with Final Score
-- [x] Restart without closing the game — Press `R`
+- [x] **15 × 15 Grid** (`600 × 600` pixel window)
+- [x] **Modern Ocean Slate Theme** — Deep Slate Navy background, Sky/Ocean Blue rounded snake segments, Coral Red rounded food, and Warm Gold record highlights
+- [x] **Persistent High Score** — Automatically saves and loads the all-time high score using `highscore.txt`
+- [x] **Live HUD Bar** — Displays real-time `Score`, `High Score`, and current `Speed (FPS)` at the top of the screen
+- [x] **Dynamic Speed Scaling** — Starts at **5 FPS** and increases by `+1 FPS` every 30 points (up to **20 FPS** max)
+- [x] **Input Buffering (`next_direction`)** — Prevents accidental self-collision when pressing two direction keys quickly within a single frame
+- [x] **Translucent Game Over Overlay** — Shows `Final Score`, `NEW HIGH SCORE!` banner (when a record is broken), and instant restart (`R`) or quit (`Q`) controls
 
-> *Note:* The problem statement mentioned a 10 × 10 grid (x and y from 0 to 9). In this implementation, for better gameplay, the grid is kept *15 × 15*. Logic, movement, scoring and collision — everything is same, only the play area is bigger.
+> **Note:** The original problem statement specified a `10 × 10` grid (`x` and `y` from `0` to `9`). For smoother gameplay, this implementation uses a **`15 × 15`** grid starting at `(7, 7)`. Core movement, scoring, and collision logic remain identical.
 
 ---
 
 ## 🛠️ Tech Stack
-Item | Details
-**Language** | Python 3
-**Library** | Pygame
-**Concepts Used** | Loops, Lists, Coordinates, Game Loop, Event Handling, Collision Detection
+
+| Item | Details |
+| :--- | :--- |
+| **Language** | Python 3 |
+| **Library** | Pygame |
+| **File Storage** | Plain Text (`highscore.txt`) |
+| **Concepts Used** | Game Loop, Lists & Tuples, Coordinate Grid, Event Handling, Input Buffering, Collision Detection, File I/O |
+
 ---
 
 ## 📁 Project Structure
+
+```text
 Snake-Game/
 │
-├── snake_game.py       # Main game file (entire game is in this one .py file)
-└── README.md           # This file
+├── snake_game.py       # Main game file (entire game logic & UI in a single .py file)
+├── highscore.txt       # Auto-generated file storing the highest score across sessions
+└── README.md           # Project documentation
+```
+
 ---
 
 ## 🚀 How to Run
 
 ### 1. Install Python
-Python 3.8+ is required. To check:
+Python 3.8+ is required. Verify your installation:
+```bash
 python --version
+```
+
 ### 2. Install Pygame
+```bash
 pip install pygame
+```
+
 ### 3. Run the Game
+```bash
 python snake_game.py
-That's it! The game window will open. Play with arrow keys.
+```
+The game window (**"Snake game with aditya"**) will open. Use the arrow keys to play.
 
 ---
 
 ## 🧠 How It Works (Logic)
-# Snake is a list — each element is an (x, y) coordinate
+
+The codebase is modularized into clean helper functions (`load_high_score()`, `save_high_score()`, `reset_game()`, and `main()`):
+
+```python
+# Snake starts at the center of the 15x15 grid
 snake = [(7, 7)]
 
 # In every frame:
-# 1. Calculate new head according to direction
+# 1. Lock in buffered direction (next_direction) to prevent rapid double-key self-collision
+# 2. Calculate new head coordinate:
 #    RIGHT -> x + 1, LEFT -> x - 1, UP -> y - 1, DOWN -> y + 1
-# 2. If new head is outside the wall or inside the snake -> Game Over
-# 3. Insert new head at front
-# 4. If new head == food -> score += 10, do not remove tail (snake grows)
-#    Else remove tail (snake stays same length)
-# 5. Spawn new food at a random place (not on the snake)
-Concept | Where It Is Used
-**List** | To store the snake's body
-**Tuple / Coordinates** | `(x, y)` position of each segment
-**Loop** | Game loop + Grid draw + Snake draw
-**Condition** | Collision, Food eaten, Reverse move block
-**Random** | Food spawn
+# 3. Check wall boundaries (0 to 14) and self-collision -> trigger Game Over if hit
+# 4. Insert new head at index 0
+# 5. If new head == food -> score += 10, update highscore.txt if beaten, spawn new food (keep tail)
+#    Else -> pop last segment (snake moves forward without growing)
+```
+
+| Concept | Where It Is Used |
+| :--- | :--- |
+| **List** | Stores the snake's body segments in order from head to tail |
+| **Tuple / Coordinates** | `(x, y)` grid position of each snake segment and the food |
+| **File Handling (`with open`)** | Reads/writes persistent high score in `highscore.txt` with error handling |
+| **Input Buffering** | Uses `next_direction` so only one valid turn executes per frame |
+| **Conditionals** | Wall/self collision, food consumption, new high score check, and reverse-move prevention |
+| **Random (`randint`)** | Spawns food at random coordinates outside the snake's body |
+
 ---
 
 ## 🧪 Test Cases (As Per Problem Statement)
 
-The test cases in the problem statement were given assuming a 10 × 10 grid, start `(5, 5)` moving Right, and first food fixed at `(7, 5)`. This game follows the same logic.
+The problem statement's reference test cases assume a `10 × 10` grid, starting at `(5, 5)` moving Right, with the first food placed at `(7, 5)`. This implementation follows the exact same state-transition rules:
 
 ### Test Case 1: Normal Input
-Input | Expected Output
-Moves: `R, R` | Head: `(6, 5)` → Food eaten at `(7, 5)`!
-Score: `10` \| Length: `2` \| Head: `(7, 5)`
-### Test Case 2: Boundary / Minimum Input
-Input | Expected Output
-Moves: `R, R, R, R, R` | Food eaten at `(7, 5)`! Score: `10`
-Head: `(8, 5)`, then `(9, 5)`
-Game Over! Wall hit at `(10, 5)`. Final Score: `10`
-### Test Case 3: Invalid Input
-Input | Expected Output
-(a) Key: `X` | (a) Invalid key. Use R, L, U or D.
-(b) Key: `L` (snake is moving Right) | (b) Reverse move not allowed. Snake continues Right.
-> In this implementation arrow keys are used, so case `(a)` does not come from keyboard, and case `(b)` is blocked in code — by the `direction != opposite` check.
+| Input | Expected Output |
+| :--- | :--- |
+| Moves: `R, R` | Head moves `(6, 5)` → Food eaten at `(7, 5)`!<br>Score: `10` \| Length: `2` \| Head: `(7, 5)` |
 
-### Test Case 4: Different Valid Scenario
-Input | Expected Output
-Moves: `R, R, U, U` | Food eaten at `(7, 5)`! Score: `10`
-Snake: `(7, 3), (7, 4)`
-Length: `2` \| Head: `(7, 3)`
+### Test Case 2: Boundary / Wall Collision
+| Input | Expected Output |
+| :--- | :--- |
+| Moves: `R, R, R, R, R` | Food eaten at `(7, 5)` (`Score: 10`), advances through `(8, 5)` and `(9, 5)`<br>Wall hit at `(10, 5)` → **Game Over!** Final Score: `10` |
+
+### Test Case 3: Invalid Input
+| Input | Expected Output |
+| :--- | :--- |
+| `(a)` Key: `X` | Ignored — only Arrow keys control direction during active play |
+| `(b)` Key: `L` (while moving `RIGHT`) | Reverse move blocked (`direction != 'RIGHT'`) — snake continues moving Right |
+
+### Test Case 4: Multi-Direction Valid Movement
+| Input | Expected Output |
+| :--- | :--- |
+| Moves: `R, R, U, U` | Food eaten at `(7, 5)` (`Score: 10`), turns Up twice<br>Snake: `[(7, 3), (7, 4)]` \| Length: `2` \| Head: `(7, 3)` |
+
 ---
 
-## ⚙️ Game Settings (You Can Change In Code)
+## ⚙️ Game Settings (Customizable Constants)
 
-Everything is controlled from the constants at the top of `snake_game.py`:
-GRID_WIDTH  = 15      # Width of grid (in cells)
-GRID_HEIGHT = 15      # Height of grid (in cells)
-CELL_SIZE   = 40      # Size of each cell (in pixels)
-# Speed: 8 + (score // 30) FPS, max 20 FPS
+All core dimensions, file paths, and theme colors can be adjusted at the top of `snake_game.py`:
+
+```python
+GRID_WIDTH, GRID_HEIGHT, CELL_SIZE = 15, 15, 40   # 600x600 window
+HIGHSCORE_FILE = "highscore.txt"                  # High score persistence file
+
+# Theme Colors (RGB)
+BG_COLOR   = (15, 23, 42)     # Deep Slate Navy
+GRID_COLOR = (30, 41, 59)     # Soft Slate Grid
+SNAKE_HEAD = (56, 189, 248)   # Crisp Sky Blue
+SNAKE_BODY = (2, 132, 199)    # Ocean Blue
+FOOD_COLOR = (251, 113, 133)  # Coral Red
+TEXT_WHITE = (248, 250, 252)  # Clean White
+GOLD_TEXT  = (250, 204, 21)   # Warm Gold
+
+# Dynamic Speed Formula:
+# current_fps = min(5 + (score // 30), 20)
+```
+
 ---
 
 ## 📝 Bare Minimum Requirements — Checklist
 
-- [x] Solution in Python 3, in one `.py` file, with Pygame window
-- [x] Snake stored as a list of coordinates, moves one cell at a time in game loop
-- [x] Food generates randomly, on eating snake grows + score increases
-- [x] Wall collision and self collision detected, shows Game Over + Final Score
-- [x] Control with Arrow keys, immediate reverse move not allowed
+- [x] Solution in Python 3, in one `.py` file, with a Pygame window
+- [x] Snake stored as a list of coordinates, moving one cell at a time in the game loop
+- [x] Random food generation outside the snake, increasing length and score when eaten
+- [x] Wall collision and self-collision detection with a Game Over screen showing Final Score & High Score
+- [x] Arrow key controls with immediate reverse-move protection
 
 ---
 
 ## 👨‍💻 Author
 
-*Aditya Raj Gupta*
+**Aditya Raj Gupta**  
 B.Tech CSE
 
 ---
 
 ## 📄 License
 
-This project is made for college assignment / learning purpose. Free to use and modify.
+This project is created for college assignment and learning purposes. Free to use and modify.
